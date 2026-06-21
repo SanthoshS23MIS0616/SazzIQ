@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PYQ Register</title>
+<style>
+  :root {
+    --paper: #ECE3CC;
+    --paper-dark: #DDD0AC;
+    --ink: #1F2D3D;
+    --ink-soft: #5b6a7d;
+    --stamp-red: #9E2B25;
+    --rule-line: #c7b888;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--rule-line) 1px, transparent 1px);
+    background-size: 100% 2.1em;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 1.2rem;
+    margin-bottom: 1.8rem;
+  }
+
+  header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.1rem;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.15rem;
+  }
+
+  header .sub {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .search-row {
+    position: relative;
+    margin-bottom: 1.4rem;
+  }
+
+  .search-row input {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--ink-soft);
+    border-radius: 3px;
+    background: #fffdf6;
+    color: var(--ink);
+    font-family: Georgia, serif;
+  }
+
+  .search-row input:focus {
+    outline: 2px solid var(--stamp-red);
+    outline-offset: 1px;
+  }
+
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fffdf6;
+    border: 1px solid var(--ink-soft);
+    border-top: none;
+    z-index: 10;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .dropdown div {
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--rule-line);
+  }
+  .dropdown div:hover, .dropdown div:focus { background: var(--paper-dark); }
+
+  .subject-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+    display: none;
+  }
+
+  .subject-bar.active { display: flex; }
+
+  .subject-bar .name {
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+  }
+  .subject-bar .code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+  }
+
+  .chip {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--ink-soft);
+    margin-bottom: 1.4rem;
+  }
+
+  .tab {
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    padding: 0.5rem 0;
+    cursor: pointer;
+    color: var(--ink-soft);
+    border-bottom: 2px solid transparent;
+    background: none;
+    border-top: none; border-left: none; border-right: none;
+  }
+
+  .tab.active {
+    color: var(--ink);
+    border-bottom: 2px solid var(--stamp-red);
+    font-weight: 600;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .topic-search {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .topic-search input {
+    flex: 1;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--ink-soft);
+    background: #fffdf6;
+    font-family: Georgia, serif;
+  }
+  .topic-search button, .module-select {
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    font-family: Georgia, serif;
+  }
+
+  .module-select {
+    background: #fffdf6;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+
+  .qrow {
+    position: relative;
+    border-bottom: 1px solid var(--rule-line);
+    padding: 0.9rem 0.2rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .qrow .text { flex: 1; line-height: 1.5; }
+  .qrow .meta {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    margin-top: 0.2rem;
+  }
+
+  .stamp {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--stamp-red);
+    border: 2px solid var(--stamp-red);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    transform: rotate(-6deg);
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  .empty, .loading {
+    text-align: center;
+    color: var(--ink-soft);
+    padding: 3rem 1rem;
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
+
+  @media (max-width: 600px) {
+    .qrow { flex-direction: column; }
+    header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>PYQ Register</h1>
+    <div class="sub">Previous Year Questions — by module, by test, by topic</div>
+  </header>
+
+  <div class="search-row">
+    <input type="text" id="subjectSearch" placeholder="Search a subject (e.g. Database Management Systems)" autocomplete="off" />
+    <div class="dropdown" id="subjectDropdown" style="display:none;"></div>
+  </div>
+
+  <div class="subject-bar" id="subjectBar">
+    <div><span class="name" id="activeSubjectName"></span> <span class="code" id="activeSubjectCode"></span></div>
+    <button class="chip" onclick="clearSubject()">change subject</button>
+  </div>
+
+  <div id="mainArea" style="display:none;">
+
+    <div class="chips" id="examChips">
+      <button class="chip active" data-exam="">All</button>
+      <button class="chip" data-exam="CAT1">CAT-1</button>
+      <button class="chip" data-exam="CAT2">CAT-2</button>
+      <button class="chip" data-exam="FAT">FAT</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="important">Important Questions</button>
+      <button class="tab" data-tab="module">By Module</button>
+      <button class="tab" data-tab="topic">By Topic</button>
+    </div>
+
+    <div class="panel active" id="panel-important">
+      <div id="importantResults" class="empty">Pick a subject and exam to see which questions repeat most across years.</div>
+    </div>
+
+    <div class="panel" id="panel-module">
+      <select class="module-select" id="moduleSelect">
+        <option value="">Select a module…</option>
+      </select>
+      <div id="moduleResults" class="empty">Choose a module to see PYQs mapped to it. (Run syllabus upload first if this list is empty.)</div>
+    </div>
+
+    <div class="panel" id="panel-topic">
+      <div class="topic-search">
+        <input type="text" id="topicQuery" placeholder="Type a topic, e.g. Normalization" />
+        <button onclick="runTopicSearch()">Search</button>
+      </div>
+      <div id="topicResults" class="empty">Search any topic to see matching past questions, ranked by relevance.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost:8000"; // point this at your deployed backend later
+
+let activeSubjectId = null;
+let activeExam = "";
+let activeTab = "important";
+
+const subjectSearch = document.getElementById("subjectSearch");
+const subjectDropdown = document.getElementById("subjectDropdown");
+
+subjectSearch.addEventListener("input", async (e) => {
+  const q = e.target.value.trim();
+  if (!q) { subjectDropdown.style.display = "none"; return; }
+  try {
+    const res = await fetch(`${API_BASE}/subjects?q=${encodeURIComponent(q)}`);
+    const subjects = await res.json();
+    if (!subjects.length) { subjectDropdown.style.display = "none"; return; }
+    subjectDropdown.innerHTML = subjects.map(s =>
+      `<div tabindex="0" data-id="${s.id}" data-name="${s.name}" data-code="${s.code || ''}">${s.name} ${s.code ? `<span style="color:var(--ink-soft)">(${s.code})</span>` : ""}</div>`
+    ).join("");
+    subjectDropdown.style.display = "block";
+    subjectDropdown.querySelectorAll("div").forEach(el => {
+      el.onclick = () => selectSubject(el.dataset.id, el.dataset.name, el.dataset.code);
+    });
+  } catch (err) {
+    subjectDropdown.innerHTML = `<div style="color:var(--stamp-red)">Couldn't reach the backend — is it running on ${API_BASE}?</div>`;
+    subjectDropdown.style.display = "block";
+  }
+});
+
+function selectSubject(id, name, code) {
+  activeSubjectId = id;
+  document.getElementById("activeSubjectName").textContent = name;
+  document.getElementById("activeSubjectCode").textContent = code ? `(${code})` : "";
+  document.getElementById("subjectBar").classList.add("active");
+  document.getElementById("mainArea").style.display = "block";
+  subjectSearch.value = "";
+  subjectDropdown.style.display = "none";
+  loadModulesForSelect();
+  refreshActivePanel();
+}
+
+function clearSubject() {
+  activeSubjectId = null;
+  document.getElementById("subjectBar").classList.remove("active");
+  document.getElementById("mainArea").style.display = "none";
+}
+
+document.querySelectorAll(".chip[data-exam]").forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll(".chip[data-exam]").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeExam = chip.dataset.exam;
+    refreshActivePanel();
+  };
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    activeTab = tab.dataset.tab;
+    document.getElementById(`panel-${activeTab}`).classList.add("active");
+    refreshActivePanel();
+  };
+});
+
+async function refreshActivePanel() {
+  if (!activeSubjectId) return;
+  if (activeTab === "important") await loadImportantQuestions();
+  if (activeTab === "module") await loadModuleQuestions();
+}
+
+async function loadImportantQuestions() {
+  const el = document.getElementById("importantResults");
+  el.className = "loading";
+  el.textContent = "Pulling up the register…";
+  try {
+    const url = `${API_BASE}/subjects/${activeSubjectId}/important-questions${activeExam ? `?exam_type=${activeExam}` : ""}`;
+    const res = await fetch(url);
+    const groups = await res.json();
+    if (!groups.length) {
+      el.className = "empty";
+      el.textContent = "No questions on file yet for this filter. Upload some papers first.";
+      return;
+    }
+    el.className = "";
+    el.innerHTML = groups.map(g => `
+      <div class="qrow">
+        <div class="text">${escapeHtml(g.representative_text)}</div>
+        <div class="meta">
+          ${g.occurrences > 1 ? `<span class="stamp">ASKED ${g.occurrences}×</span><br/>` : ""}
+          years: ${g.years.join(", ") || "—"}
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    el.className = "empty";
+    el.textContent = "Couldn't load — check the backend is running.";
+  }
+}
+
+async function loadModulesForSelect() {
+  const select = document.getElementById("moduleSelect");
+  select.innerHTML = '<option value="">Select a module…</option>';
+  try {
+    const res = await fetch(`${API_BASE}/subjects/${activeSubjectId}/syllabus`);
+    const modules = await res.json();
+    modules.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `Module ${m.module_number}: ${m.title}`;
+      select.appendChild(opt);
+    });
+  } catch (err) {
+    // Leave just the placeholder option if this fails — handled below by the empty-state message.
+  }
+}
+
+async function loadModuleQuestions() {
+  const moduleId = document.getElementById("moduleSelect").value;
+  const el = document.getElementById("moduleResults");
+  if (!moduleId) {
+    el.className = "empty";
+    el.textContent = "Choose a module to see PYQs mapped to it.";
+    return;
+  }
+  el.className = "loading";
+  el.textContent = "Matching against the syllabus…";
+  try {
+    const res = await fetch(`${API_BASE}/subjects/${activeSubjectId}/modules/${moduleId}/questions`);
+    const questions = await res.json();
+    if (!questions.length) {
+      el.className = "empty";
+      el.textContent = "No matched questions yet for this module. Run /match-syllabus after uploading papers.";
+      return;
+    }
+    el.className = "";
+    el.innerHTML = questions.map(q => `
+      <div class="qrow">
+        <div class="text">${escapeHtml(q.text)}</div>
+        <div class="meta">${q.marks ? `${q.marks} marks` : ""}<br/>match: ${(q.confidence * 100).toFixed(0)}%</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    el.className = "empty";
+    el.textContent = "Couldn't load — check the backend is running.";
+  }
+}
+document.getElementById("moduleSelect").addEventListener("change", loadModuleQuestions);
+
+async function runTopicSearch() {
+  const query = document.getElementById("topicQuery").value.trim();
+  const el = document.getElementById("topicResults");
+  if (!query) return;
+  el.className = "loading";
+  el.textContent = "Scanning past papers…";
+  try {
+    const res = await fetch(`${API_BASE}/subjects/${activeSubjectId}/topic-search?query=${encodeURIComponent(query)}`);
+    const results = await res.json();
+    if (!results.length) {
+      el.className = "empty";
+      el.textContent = "No matches found for that topic.";
+      return;
+    }
+    el.className = "";
+    el.innerHTML = results.map(r => `
+      <div class="qrow">
+        <div class="text">${escapeHtml(r.text)}</div>
+        <div class="meta">relevance: ${(r.relevance * 100).toFixed(0)}%${r.marks ? `<br/>${r.marks} marks` : ""}</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    el.className = "empty";
+    el.textContent = "Couldn't load — check the backend is running.";
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
